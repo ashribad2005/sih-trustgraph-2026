@@ -145,7 +145,9 @@ SIMPLE_JWT = {
 }
 
 
-AI_ENGINE_ENABLED = env_bool("AI_ENGINE_ENABLED", True)
+# Local development defaults to deterministic scoring for fast, repeatable tests;
+# Render explicitly sets AI_ENGINE_ENABLED=True for the full rules+ML+graph path.
+AI_ENGINE_ENABLED = env_bool("AI_ENGINE_ENABLED", not DEBUG)
 RISK_THRESHOLD = env_int("RISK_THRESHOLD", 75)
 BLOCKCHAIN_MODE = (
     "LIVE"

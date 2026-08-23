@@ -86,7 +86,7 @@ function AlertRow({ alert, onClick, isNew = false }: AlertRowProps) {
       {/* Risk tier badge */}
       <td className="px-4 py-3 whitespace-nowrap hidden md:table-cell">
         <span className={cn('px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase', colors.badge)}>
-          {alert.risk_tier === 'CRITICAL' ? '🔴 CRITICAL' : alert.risk_tier === 'ELEVATED' ? '🟡 ELEVATED' : '🟢 NORMAL'}
+          {alert.risk_tier === 'CRITICAL' ? 'CRITICAL' : alert.risk_tier === 'ELEVATED' ? 'ELEVATED' : 'NORMAL'}
         </span>
       </td>
 
@@ -98,6 +98,13 @@ function AlertRow({ alert, onClick, isNew = false }: AlertRowProps) {
         )}>
           <span className={cn('w-1.5 h-1.5 rounded-full shrink-0', status.dot)} aria-hidden />
           {status.label}
+        </span>
+      </td>
+
+      {/* Evidence state */}
+      <td className="hidden px-4 py-3 whitespace-nowrap xl:table-cell">
+        <span className={cn('rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider', alert.anchor_status === 'MOCK_VERIFIED' || alert.anchor_status === 'LIVE_ANCHORED' ? 'border-success/20 bg-success/10 text-success' : 'border-warning/20 bg-warning/10 text-warning')}>
+          {alert.anchor_status === 'LIVE_ANCHORED' ? 'Chain anchored' : alert.anchor_status === 'MOCK_VERIFIED' ? 'Hash verified' : alert.anchor_status ?? 'Pending'}
         </span>
       </td>
 
@@ -194,6 +201,9 @@ export default function LiveAlertStream({
                   </th>
                   <th scope="col" className="px-4 py-2.5 text-left text-[10px] text-text-muted font-semibold uppercase tracking-widest hidden lg:table-cell">
                     Status
+                  </th>
+                  <th scope="col" className="px-4 py-2.5 text-left text-[10px] text-text-muted font-semibold uppercase tracking-widest hidden xl:table-cell">
+                    Evidence
                   </th>
                   <th scope="col" className="w-8 p-0" aria-label="Open dossier" />
                 </tr>

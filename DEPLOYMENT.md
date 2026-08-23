@@ -240,10 +240,20 @@ docker compose -f docker-compose.prod.yml exec backend python manage.py seed_dat
 | GET | `/api/v1/cases/{id}/verify-integrity/` | Yes | Blockchain verification |
 | GET | `/api/v1/cases/{id}/graph/` | Yes | Case graph data |
 | GET | `/api/v1/dashboard/metrics/` | Yes | Dashboard KPIs |
+| GET | `/api/v1/government/benchmarks/` | Yes | Official aggregate data.gov.in observations |
+| POST | `/api/v1/government/import/` | Yes + staff | Upload an operator-downloaded official CSV/JSON resource |
 
 ---
 
-## 7. Environment Variable Reference
+## 7. Official government benchmark imports
+
+TrustGraph supports official aggregate benchmark resources from data.gov.in without converting aggregate statistics into fabricated transaction rows. Supported datasets are `rbi_bank_fraud`, `digital_payment_scale`, and `state_cyber_fraud`. The authenticated dashboard exposes them under **Official context**.
+
+If Render Shell is unavailable, an authorised staff investigator can download an official CSV/JSON resource through the portal’s own download flow and upload it from the dashboard’s staff import panel. The backend validates the format, limits uploads to 5 MB, records publisher/resource provenance, and stores observations separately from operational transactions. An optional API fetch is available for deployments that provide a portal key through secret-managed `DATA_GOV_API_KEY`; never commit that key or place it in Vercel client-side variables.
+
+The public resources are aggregate benchmarks rather than customer-level transaction feeds. The rules, ML, and graph engine therefore use the approved operational transaction stream for transaction-level detection, while the government observations support institutional context, triage, and reporting. Keep `AI_ENGINE_ENABLED=True` in Render for the full rules + Isolation Forest + graph path. Keep the blockchain credentials empty unless valid live credentials are intentionally configured; deterministic mock-chain mode remains explicit in the investigator UI.
+
+## 8. Environment Variable Reference
 
 ### Backend (Required)
 | Variable | Description | Example |
@@ -267,6 +277,7 @@ docker compose -f docker-compose.prod.yml exec backend python manage.py seed_dat
 | `JWT_REFRESH_LIFETIME_DAYS` | Refresh token TTL | `1` |
 | `GEMINI_API_KEY` | Google Gemini API key | — |
 | `POLYGONSCAN_API_KEY` | PolygonScan API key | — |
+| `DATA_GOV_API_KEY` | Optional data.gov.in API key for approved resource fetches; server-only | — |
 
 ### Frontend (Build-time)
 | Variable | Description | Example |
@@ -275,7 +286,7 @@ docker compose -f docker-compose.prod.yml exec backend python manage.py seed_dat
 
 ---
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
 ### Backend won't start
 - Check `docker logs trustgraph-backend` or Render logs

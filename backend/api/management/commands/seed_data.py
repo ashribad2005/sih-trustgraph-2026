@@ -93,6 +93,8 @@ class Command(BaseCommand):
                         )
                         continue
 
+                    item.setdefault("source_dataset", "trustgraph_demo")
+                    item.setdefault("source_record_id", tx_id)
                     result = pipeline._process_transaction(serializer.validated_data)
                     created_count += 1
                     if result.get("case_id"):
@@ -126,6 +128,9 @@ class Command(BaseCommand):
                         device_id=item.get("device_id", ""),
                         ip_address=item.get("ip_address", "0.0.0.0"),
                         channel=item.get("channel", "UPI"),
+                        location=item.get("location", ""),
+                        source_dataset=item.get("source_dataset", "trustgraph_demo"),
+                        source_record_id=item.get("source_record_id", tx_id),
                         status=Transaction.StatusChoices.ALLOWED,
                     )
                     created_count += 1

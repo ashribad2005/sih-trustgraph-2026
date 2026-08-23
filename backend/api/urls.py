@@ -13,7 +13,9 @@ def health_check(request):
 from .views import (
     TransactionIngestView,
     FraudCaseViewSet,
-    DashboardMetricsView
+    DashboardMetricsView,
+    GovernmentBenchmarkView,
+    GovernmentDataImportView,
 )
 
 router = DefaultRouter()
@@ -31,6 +33,10 @@ urlpatterns = [
 
     # Dashboard
     path('dashboard/metrics/', DashboardMetricsView.as_view(), name='dashboard_metrics'),
+
+    # Official aggregate benchmarks imported from data.gov.in
+    path('government/benchmarks/', GovernmentBenchmarkView.as_view(), name='government_benchmarks'),
+    path('government/import/', GovernmentDataImportView.as_view(), name='government_import'),
 
     # Cases (ViewSet routes: list, retrieve, action, verify-integrity, graph)
     path('', include(router.urls)),

@@ -1,7 +1,6 @@
 import type { GraphData, GraphMetrics } from './graph';
 import type { RiskTier, TransactionStatus } from './transaction';
 
-// ─── Dashboard Metrics ────────────────────────────────────────────────────────
 export interface DashboardMetrics {
   total_monitored_volume_inr: number;
   total_screened_transactions: number;
@@ -13,9 +12,10 @@ export interface DashboardMetrics {
   high_centrality_entities?: number;
   largest_cluster?: string;
   blockchain_mode?: 'LIVE' | 'MOCK';
+  government_observations?: number;
+  government_data_last_imported_at?: string | null;
 }
 
-// ─── Live Alert (maps to mock & backend alert stream) ─────────────────────────
 export interface Alert {
   alert_id: string;
   tx_id: string;
@@ -29,9 +29,9 @@ export interface Alert {
   risk_tier: RiskTier;
   status: TransactionStatus;
   recommended_action?: string;
+  anchor_status?: string;
 }
 
-// ─── Fraud Analysis (nested in Case) ──────────────────────────────────────────
 export interface FraudAnalysis {
   tx_id: string;
   composite_risk_score: number;
@@ -41,9 +41,14 @@ export interface FraudAnalysis {
   graph_metrics: GraphMetrics;
   ai_explanations: string[];
   recommended_action: string;
+  feature_snapshot?: FeatureSnapshot;
 }
 
-// ─── Blockchain Snapshot ──────────────────────────────────────────────────────
+export interface FeatureSnapshot {
+  model_version?: string;
+  features?: Record<string, number | string | boolean | null>;
+}
+
 export interface BlockchainSnapshot {
   case_id: string;
   tx_id: string;
@@ -53,7 +58,6 @@ export interface BlockchainSnapshot {
   on_chain_tx_url?: string;
 }
 
-// ─── Transaction (nested in Case) ─────────────────────────────────────────────
 export interface CaseTransaction {
   tx_id: string;
   timestamp: string;
@@ -67,9 +71,13 @@ export interface CaseTransaction {
   sender?: string;
   receiver?: string;
   device_id?: string;
+  ip_address?: string;
+  channel?: string;
+  location?: string;
+  source_dataset?: string;
+  source_record_id?: string;
 }
 
-// ─── Case ─────────────────────────────────────────────────────────────────────
 export interface Case {
   id?: string | number;
   case_id: string;
@@ -87,6 +95,9 @@ export interface Case {
   ai_explanations?: string[];
   evidence_hash?: string | null;
   blockchain_tx_hash?: string | null;
+  anchor_status?: string;
+  anchor_attempts?: number;
+  evidence_version?: number;
   fraud_type?: string;
   status?: string;
   description?: string;
@@ -95,12 +106,40 @@ export interface Case {
   assigned_to?: string;
   transaction?: CaseTransaction;
   fraud_analysis?: FraudAnalysis;
-  graph_data?: GraphData;
+  graph_data?: GraphData & { metrics?: GraphMetrics; feature_snapshot?: FeatureSnapshot; rule_details?: Array<Record<string, unknown>> };
   blockchain_snapshot?: BlockchainSnapshot;
 }
 
-// ─── Case Dossier (enriched case for modals) ──────────────────────────────────
 export interface CaseDossier extends Case {
   ai_summary?: string;
   audit_hash?: string;
+}
+
+export interface GovernmentObservation {
+  id: number;
+  dataset_slug: string;
+  resource_url: string;
+  publisher: string;
+  observation_period: string;
+  geography: string;
+  category: string;
+  metric_name: string;
+  metric_value: number | string;
+  metric_unit: string;
+  source_record_id: string;
+  imported_at: string;
+}
+
+export interface GovernmentCatalogItem {
+  slug: string;
+  title: string;
+  resource_url: string;
+  publisher: string;
+}
+
+export interface GovernmentBenchmarksResponse {
+  catalog: GovernmentCatalogItem[];
+  observations: GovernmentObservation[];
+  count: number;
+  note: string;
 }

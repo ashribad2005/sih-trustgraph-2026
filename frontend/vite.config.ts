@@ -9,6 +9,18 @@ const __dirname = dirname(__filename)
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom'],
+          network: ['cytoscape', 'react-cytoscapejs'],
+          icons: ['lucide-react'],
+          http: ['axios'],
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       '@components': resolve(__dirname, 'src/components'),

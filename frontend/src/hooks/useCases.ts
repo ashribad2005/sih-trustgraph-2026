@@ -42,6 +42,7 @@ function toAlert(caseRow: Case): Alert {
     composite_risk_score: score,
     risk_tier: normalizeRiskTier(caseRow.risk_tier, score),
     status: normalizeStatus(caseRow.status),
+    anchor_status: caseRow.anchor_status,
   };
 }
 
