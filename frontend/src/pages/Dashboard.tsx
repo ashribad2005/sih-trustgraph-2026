@@ -41,6 +41,10 @@ export default function Dashboard() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('24H');
   const [activeView, setActiveView] = useState<WorkbenchView>('command');
+  const [networkCaseId, setNetworkCaseId] = useState('');
+  const [networkCase, setNetworkCase] = useState<Case | null>(null);
+  const [networkLoading, setNetworkLoading] = useState(false);
+  const [networkError, setNetworkError] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => setAlerts(liveCases), [liveCases]);
@@ -71,7 +75,19 @@ export default function Dashboard() {
   });
 
   const environmentLabel = alertsError || metricsError ? 'Degraded' : 'Live';
-  const activeNetwork = selectedCase?.graph_data;
+  useEffect(() => {
+    if (activeView !== 'network') return;
+    const candidate = networkCaseId || alerts[0]?.case_id;
+    if (!candidate) { setNetworkCase(null); return; }
+    if (!networkCaseId) setNetworkCaseId(candidate);
+    setNetworkLoading(true);
+    setNetworkError(null);
+    casesApi.getCaseDetails(candidate)
+      .then((caseData) => setNetworkCase(caseData))
+      .catch(() => setNetworkError('Unable to load this case graph. Open the case queue and try the dossier, or refresh the workspace.'))
+      .finally(() => setNetworkLoading(false));
+  }, [activeView, alerts, networkCaseId]);
+  const activeNetwork = networkCase?.graph_data ?? selectedCase?.graph_data;
 
   return (
     <div className="min-h-screen bg-background text-text-primary">
@@ -103,7 +119,7 @@ export default function Dashboard() {
 
           {activeView === 'cases' && <section id="alerts" className="scroll-mt-24"><div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto] md:items-center"><div><p className="text-[10px] font-bold uppercase tracking-widest text-text-muted">Queue triage</p><h2 className="mt-1 text-lg font-bold text-text-primary">Open investigations <span className="font-mono text-primary">{filteredAlerts.length}</span></h2></div><GlobalSearch query={searchQuery} onQueryChange={setSearchQuery} /></div><AlertFilters riskFilter={riskFilter} setRiskFilter={setRiskFilter} statusFilter={statusFilter} setStatusFilter={setStatusFilter} timeFilter={timeFilter} setTimeFilter={setTimeFilter} /><div className="mt-4"><LiveAlertStream alerts={filteredAlerts} loading={alertsLoading} error={alertsError} onRetry={loadAlerts} onAlertClick={handleAlertClick} /></div></section>}
 
-          {activeView === 'network' && <section><div className="mb-4 flex items-end justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-widest text-text-muted">Entity relationship analysis</p><h2 className="mt-1 text-lg font-bold text-text-primary">Network intelligence</h2><p className="mt-1 text-sm text-text-secondary">Open a case dossier to load its graph, then use this workbench to inspect accounts, devices, IPs, and transfer paths.</p></div><button type="button" onClick={() => setActiveView('cases')} className="hidden items-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white sm:inline-flex">Open case queue <ChevronRight className="h-3.5 w-3.5" /></button></div><div className="h-[560px]"><FraudGraphViewer graphData={activeNetwork} /></div></section>}
+          {activeView === 'network' && <section><div className="mb-4 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-widest text-text-muted">Entity relationship analysis</p><h2 className="mt-1 text-lg font-bold text-text-primary">Network intelligence</h2><p className="mt-1 max-w-2xl text-sm text-text-secondary">Graph evidence loads automatically from the case queue. Inspect connected accounts, devices, IPs, and transfer paths without opening a separate modal first.</p></div><div className="flex items-center gap-2"><select value={networkCaseId} onChange={(event) => setNetworkCaseId(event.target.value)} disabled={!alerts.length} className="max-w-[260px] rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-secondary outline-none"><option value="">{alerts.length ? 'Select investigation' : 'No cases available'}</option>{alerts.map((alert) => <option key={alert.case_id} value={alert.case_id}>{alert.case_id} · score {alert.composite_risk_score}</option>)}</select>{networkCase && <button type="button" onClick={() => { const alert = alerts.find((item) => item.case_id === networkCase.case_id); if (alert) void handleAlertClick(alert); }} className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-bold text-text-secondary transition hover:border-primary hover:text-primary">Open dossier <ChevronRight className="h-3.5 w-3.5" /></button>}</div></div>{networkError && <div className="mb-3 rounded-lg border border-critical/20 bg-critical/10 px-3 py-2 text-xs text-critical">{networkError}</div>}{networkLoading && <div className="mb-3 flex items-center gap-2 text-xs text-text-muted"><RefreshCw className="h-3.5 w-3.5 animate-spin" /> Loading case graph…</div>}<div className="h-[560px]"><FraudGraphViewer graphData={activeNetwork} /></div></section>}
 
           {activeView === 'benchmarks' && <section><div className="mb-4 flex items-end gap-3"><FileSearch className="h-5 w-5 text-primary" /><div><p className="text-[10px] font-bold uppercase tracking-widest text-text-muted">Context and provenance</p><h2 className="mt-1 text-lg font-bold text-text-primary">Official government benchmarks</h2></div></div><GovernmentBenchmarksPanel /></section>}
         </main>
