@@ -1,5 +1,5 @@
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
-import type { Case, CaseDossier, DashboardMetrics } from '../types/case';
+import type { Case, CaseDossier, DashboardMetrics, GovernmentBenchmarksResponse } from '../types/case';
 import type { GraphData } from '../types/graph';
 import type { Transaction } from '../types/transaction';
 
@@ -117,6 +117,23 @@ export const authApi = {
 export const dashboardApi = {
   async getMetrics(): Promise<DashboardMetrics> {
     const response = await apiClient.get<DashboardMetrics>('/dashboard/metrics/');
+    return response.data;
+  },
+};
+
+// ─── Cases API (for Dashboard) ────────────────────────────────────────────────
+export const governmentApi = {
+  async getBenchmarks(dataset?: string): Promise<GovernmentBenchmarksResponse> {
+    const response = await apiClient.get<GovernmentBenchmarksResponse>('/government/benchmarks/', {
+      params: dataset ? { dataset } : undefined,
+    });
+    return response.data;
+  },
+  async importFile(dataset: string, file: File): Promise<{ created: number; updated: number; skipped: number; normalized: number }> {
+    const formData = new FormData();
+    formData.append('dataset', dataset);
+    formData.append('file', file);
+    const response = await apiClient.post('/government/import/', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
     return response.data;
   },
 };

@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
-from .models import Account, FraudCase, Transaction
+from .models import Account, FraudCase, GovernmentObservation, Transaction
 
 
 class AccountSerializer(serializers.ModelSerializer):
@@ -35,12 +35,8 @@ class FraudCaseListSerializer(serializers.ModelSerializer):
     alert_id = serializers.CharField(source="case_id", read_only=True)
     tx_id = serializers.CharField(source="transaction.tx_id", read_only=True)
     timestamp = serializers.DateTimeField(source="transaction.timestamp", read_only=True)
-    sender_account_id = serializers.CharField(
-        source="transaction.sender.account_id", read_only=True
-    )
-    receiver_account_id = serializers.CharField(
-        source="transaction.receiver.account_id", read_only=True
-    )
+    sender_account_id = serializers.CharField(source="transaction.sender.account_id", read_only=True)
+    receiver_account_id = serializers.CharField(source="transaction.receiver.account_id", read_only=True)
     amount = serializers.DecimalField(
         source="transaction.amount",
         max_digits=20,
@@ -54,24 +50,11 @@ class FraudCaseListSerializer(serializers.ModelSerializer):
     class Meta:
         model = FraudCase
         fields = (
-            "case_id",
-            "alert_id",
-            "tx_id",
-            "timestamp",
-            "sender_account_id",
-            "receiver_account_id",
-            "amount",
-            "currency",
-            "composite_risk_score",
-            "risk_score",
-            "risk_tier",
-            "triggered_rules",
-            "ai_explanations",
-            "evidence_hash",
-            "blockchain_tx_hash",
-            "status",
-            "created_at",
-            "transaction_data",
+            "case_id", "alert_id", "tx_id", "timestamp", "sender_account_id",
+            "receiver_account_id", "amount", "currency", "composite_risk_score",
+            "risk_score", "risk_tier", "triggered_rules", "ai_explanations",
+            "evidence_hash", "blockchain_tx_hash", "anchor_status", "status",
+            "created_at", "transaction_data",
         )
 
     def get_currency(self, obj):
@@ -79,6 +62,17 @@ class FraudCaseListSerializer(serializers.ModelSerializer):
 
     def get_transaction_data(self, obj):
         return TransactionSerializer(obj.transaction).data
+
+
+class GovernmentObservationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = GovernmentObservation
+        fields = (
+            "id", "dataset_slug", "resource_url", "publisher", "observation_period",
+            "geography", "category", "metric_name", "metric_value", "metric_unit",
+            "source_record_id", "source_updated_at", "imported_at",
+        )
+        read_only_fields = fields
 
 
 class TransactionIngestSerializer(serializers.Serializer):
@@ -92,24 +86,12 @@ class TransactionIngestSerializer(serializers.Serializer):
         min_value=Decimal("0.01"),
     )
     channel = serializers.CharField(max_length=50, required=False, default="UPI")
-    device_id = serializers.CharField(
-        max_length=255,
-        required=False,
-        default="",
-        allow_blank=True,
-    )
-    ip_address = serializers.IPAddressField(required=False, default="0.0.0.0")
-    location = serializers.CharField(
-        max_length=255,
-        required=False,
-        allow_blank=True,
-        default="",
-    )
-    account_age_days = serializers.IntegerField(required=False, default=365)
-
-
-class BatchTransactionIngestSerializer(serializers.Serializer):
-    transactions = TransactionIngestSerializer(many=True, required=False)
+    device_id = serializers.CharField(max_length=255, required=False, default="", allow_blank=True)
+    ip_address = serializers.IPAddressField(required=False, default="0.0.0.0", allow_null=True)
+    location = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+    account_age_days = serializers.IntegerField(required=False, default=365, min_value=0)
+    source_dataset = serializers.CharField(max_length=120, required=False, default="manual")
+    source_record_id = serializers.CharField(max_length=255, required=False, default="")
 
 
 class InvestigatorActionSerializer(serializers.Serializer):

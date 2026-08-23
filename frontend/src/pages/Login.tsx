@@ -62,19 +62,19 @@ export default function Login() {
               TRUSTGRAPH
             </h1>
             <p className="text-slate-500 text-sm mt-1 tracking-wide">
-              Financial Fraud Intelligence Platform
+              Banking fraud investigation workspace
             </p>
             <div className="mt-3 flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-emerald-700 text-xs font-medium tracking-wide">
-                LIVE MONITORING ACTIVE
+                SECURE OPERATIONS CONSOLE
               </span>
             </div>
           </div>
 
           {/* Subtitle */}
           <p className="text-center text-slate-500 text-xs mb-6 uppercase tracking-widest">
-            SOC Investigator Access
+            Authorised investigator access
           </p>
 
           {/* Error banner */}
@@ -200,11 +200,11 @@ export default function Login() {
 
         {/* Below card labels */}
         <div className="mt-4 flex justify-center gap-6 text-slate-600 text-xs">
-          <span>RBI/NPCI Trust Rail Demo</span>
+          <span>Institutional fraud operations</span>
           <span>·</span>
           <span>v2.6.1</span>
           <span>·</span>
-          <span>SOC Environment</span>
+          <span>Internal B2B workspace</span>
         </div>
       </div>
     </div>

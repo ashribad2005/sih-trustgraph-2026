@@ -5,6 +5,7 @@ import {
   ShieldCheck,
   TrendingUp,
   RefreshCw,
+  Landmark,
 } from 'lucide-react';
 import { cn, formatINR } from '../utils/helpers';
 import type { DashboardMetrics } from '../types/case';
@@ -103,11 +104,12 @@ export default function MetricsGrid({ metrics, loading = false, error = null, on
         <SectionHeader />
         {loading && <div className="flex items-center gap-1.5 text-text-muted text-xs"><RefreshCw className="w-3 h-3 animate-spin" /> Refreshing…</div>}
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
         <MetricCard id="metric-monitored-volume" icon={<IndianRupee className="w-4 h-4" />} label="Total Monitored Volume" value={formatINR(metrics.total_monitored_volume_inr, true)} subLabel="Across all rails" accent="blue" loading={loading} />
         <MetricCard id="metric-screened-transactions" icon={<ScanLine className="w-4 h-4" />} label="Screened Transactions" value={metrics.total_screened_transactions.toLocaleString('en-IN')} subLabel="All ingested records" accent="indigo" loading={loading} />
         <MetricCard id="metric-high-risk-cases" icon={<Siren className="w-4 h-4" />} label="Active High-Risk Cases" value={String(metrics.active_high_risk_cases)} subLabel="Require immediate review" accent="red" danger loading={loading} />
         <MetricCard id="metric-interception-rate" icon={<ShieldCheck className="w-4 h-4" />} label="Network Interception Rate" value={`${metrics.network_interception_rate.toFixed(1)}%`} subLabel={<span className="flex items-center gap-1"><TrendingUp className="w-2.5 h-2.5 inline" /> Anchored cases</span>} accent="emerald" loading={loading} />
+        <MetricCard id="metric-government-observations" icon={<Landmark className="w-4 h-4" />} label="Official Context Rows" value={String(metrics.government_observations ?? 0)} subLabel="data.gov.in benchmarks" accent="blue" loading={loading} />
       </div>
     </section>
   );

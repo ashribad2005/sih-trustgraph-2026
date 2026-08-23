@@ -1,7 +1,7 @@
-import { Shield, Radio, LogOut, ChevronDown, Sun, Moon } from 'lucide-react';
+import { useState } from 'react';
+import { Building2, ChevronDown, HelpCircle, LogOut, Moon, Radio, ShieldCheck, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { useState } from 'react';
 import { cn } from '../utils/helpers';
 
 export default function Navbar() {
@@ -16,133 +16,71 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-border shadow-sm transition-colors duration-200">
-      <div className="max-w-screen-2xl mx-auto px-4 lg:px-6 h-14 flex items-center justify-between gap-4">
-
-        {/* ── Left: Branding ── */}
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center">
-            <Shield className="w-4 h-4 text-primary" strokeWidth={1.5} />
-          </div>
-          <span className="text-text-primary font-bold tracking-[0.2em] uppercase text-sm select-none">
-            TRUSTGRAPH
-          </span>
-        </div>
-
-        {/* ── Centre: Live status pill ── */}
-        <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 cursor-default">
-          <Radio className="w-3.5 h-3.5 text-emerald-600 animate-pulse" aria-hidden />
-          <span className="text-emerald-700 text-xs font-semibold tracking-widest uppercase">
-            Live Monitoring Active
-          </span>
-        </div>
-
-        {/* ── Right: Theme + Institution + Role + Logout ── */}
-        <div className="flex items-center gap-3 shrink-0">
-          
-          {/* Theme Toggle */}
-          <button
-            onClick={toggleTheme}
-            className="hidden sm:flex items-center gap-2 px-2 py-1.5 rounded-full bg-surface-secondary border border-border text-text-muted hover:text-text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            aria-label={theme === 'dark' ? "Switch to light mode" : "Switch to dark mode"}
-            title={theme === 'dark' ? "Switch to light mode" : "Switch to dark mode"}
-          >
-            <Sun className={cn("w-3.5 h-3.5 transition-colors", theme === 'light' && "text-warning")} />
-            <div className="w-6 h-3 bg-border rounded-full relative flex items-center px-0.5">
-              <div className={cn("w-2 h-2 rounded-full transition-all duration-300", theme === 'light' ? "bg-warning translate-x-0" : "bg-indigo-accent translate-x-3")} />
+    <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-[1680px] items-center justify-between gap-5 px-4 lg:px-7">
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
+              <ShieldCheck className="h-5 w-5" strokeWidth={1.8} />
             </div>
-            <Moon className={cn("w-3.5 h-3.5 transition-colors", theme === 'dark' && "text-indigo-accent")} />
-          </button>
-
-          {/* Divider */}
-          <div className="hidden sm:block h-5 w-px bg-border" aria-hidden />
-
-          {/* Institution / context */}
-          <div className="hidden md:flex flex-col items-end leading-none gap-0.5">
-            <span className="text-text-secondary text-xs font-medium">RBI/NPCI Trust Rail Demo</span>
-            <span className="text-text-muted text-[11px] tracking-wide">
-              {user?.role ?? 'Investigator SOC-L2'}
-            </span>
+            <div className="leading-none">
+              <p className="text-[13px] font-extrabold tracking-[0.24em] text-text-primary">TRUSTGRAPH</p>
+              <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-text-muted">Investigation intelligence</p>
+            </div>
           </div>
+          <div className="hidden h-8 w-px bg-border xl:block" />
+          <div className="hidden items-center gap-2 rounded-lg bg-surface-secondary px-3 py-2 xl:flex">
+            <Building2 className="h-4 w-4 text-text-muted" />
+            <div className="leading-none">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Institution workspace</p>
+              <p className="mt-1 text-xs font-semibold text-text-primary">Bank Fraud Operations · Internal</p>
+            </div>
+          </div>
+        </div>
 
-          {/* Divider */}
-          <div className="hidden md:block h-8 w-px bg-border" aria-hidden />
+        <div className="hidden items-center gap-3 md:flex">
+          <div className="flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+            <Radio className="h-3.5 w-3.5 animate-pulse text-emerald-600" />
+            <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">Monitoring active</span>
+          </div>
+          <div className="hidden items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-text-muted lg:flex">
+            <span className="h-2 w-2 rounded-full bg-primary" />
+            Evidence chain ready
+          </div>
+        </div>
 
-          {/* User menu button */}
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={toggleTheme} className="hidden items-center gap-2 rounded-lg border border-border bg-surface-secondary px-2.5 py-2 text-text-muted transition hover:text-text-primary sm:flex" aria-label="Toggle theme">
+            {theme === 'dark' ? <Moon className="h-3.5 w-3.5 text-primary" /> : <Sun className="h-3.5 w-3.5 text-warning" />}
+            <span className="text-[10px] font-bold uppercase tracking-wider">{theme}</span>
+          </button>
+          <button type="button" className="hidden rounded-lg border border-border bg-surface-secondary p-2 text-text-muted transition hover:text-text-primary lg:block" title="Investigator help" aria-label="Investigator help">
+            <HelpCircle className="h-4 w-4" />
+          </button>
           <div className="relative">
-            <button
-              id="tg-user-menu-btn"
-              type="button"
-              onClick={() => setShowUserMenu((v) => !v)}
-              aria-haspopup="true"
-              aria-expanded={showUserMenu}
-              className={cn(
-                'flex items-center gap-2 px-3 py-1.5 rounded-lg',
-                'bg-surface-secondary border border-border hover:border-text-muted',
-                'text-text-secondary hover:text-text-primary transition-colors',
-                'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
-              )}
-            >
-              <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary text-xs font-bold uppercase">
-                {(user?.username?.[0] ?? 'I')}
-              </div>
-              <span className="text-xs font-medium hidden sm:block">
-                {user?.username ?? 'Investigator'}
-              </span>
-              <ChevronDown className={cn('w-3.5 h-3.5 transition-transform', showUserMenu && 'rotate-180')} />
+            <button type="button" onClick={() => setShowUserMenu((value) => !value)} aria-haspopup="true" aria-expanded={showUserMenu} className="flex items-center gap-2 rounded-lg border border-border bg-surface-secondary px-2.5 py-2 text-text-secondary transition hover:border-text-muted hover:text-text-primary">
+              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-xs font-bold uppercase text-primary">{user?.username?.[0] ?? 'I'}</div>
+              <span className="hidden text-xs font-semibold sm:block">{user?.username ?? 'Investigator'}</span>
+              <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', showUserMenu && 'rotate-180')} />
             </button>
-
-            {/* Dropdown */}
             {showUserMenu && (
-              <div className="absolute right-0 mt-2 w-52 rounded-xl bg-surface border border-border shadow-lg overflow-hidden z-50">
-                {/* User info */}
-                <div className="px-4 py-3 border-b border-border">
-                  <p className="text-text-primary text-sm font-medium">{user?.username ?? 'Investigator'}</p>
-                  <p className="text-text-muted text-xs mt-0.5">{user?.role ?? 'SOC-L2'}</p>
+              <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-border bg-surface shadow-xl">
+                <div className="border-b border-border px-4 py-3">
+                  <p className="text-sm font-semibold text-text-primary">{user?.username ?? 'Investigator'}</p>
+                  <p className="mt-1 text-[11px] text-text-muted">{user?.role ?? 'Investigator SOC-L2'}</p>
                 </div>
-                {/* Theme Toggle (Mobile) */}
-                <div className="sm:hidden px-4 py-2 border-b border-border flex items-center justify-between">
-                  <span className="text-text-secondary text-xs">Theme</span>
-                  <button
-                    onClick={toggleTheme}
-                    className="flex items-center gap-2 px-2 py-1 rounded-full bg-surface-secondary border border-border text-text-muted hover:text-text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    aria-label={theme === 'dark' ? "Switch to light mode" : "Switch to dark mode"}
-                  >
-                    <Sun className={cn("w-3.5 h-3.5 transition-colors", theme === 'light' && "text-warning")} />
-                    <div className="w-6 h-3 bg-border rounded-full relative flex items-center px-0.5">
-                      <div className={cn("w-2 h-2 rounded-full transition-all duration-300", theme === 'light' ? "bg-warning translate-x-0" : "bg-indigo-accent translate-x-3")} />
-                    </div>
-                    <Moon className={cn("w-3.5 h-3.5 transition-colors", theme === 'dark' && "text-indigo-accent")} />
-                  </button>
-                </div>
-                {/* Logout */}
-                <button
-                  id="tg-logout-btn"
-                  type="button"
-                  onClick={handleLogout}
-                  disabled={loggingOut}
-                  className={cn(
-                    'w-full flex items-center gap-2.5 px-4 py-2.5',
-                    'text-text-secondary hover:text-critical hover:bg-critical/10',
-                    'text-sm transition-colors disabled:opacity-50',
-                    'focus:outline-none focus-visible:bg-critical/10'
-                  )}
-                >
-                  <LogOut className="w-4 h-4" />
-                  {loggingOut ? 'Signing out…' : 'Sign Out'}
+                <button type="button" onClick={handleLogout} disabled={loggingOut} className="flex w-full items-center gap-2.5 px-4 py-3 text-left text-sm text-text-secondary transition hover:bg-critical/10 hover:text-critical disabled:opacity-50">
+                  <LogOut className="h-4 w-4" />
+                  {loggingOut ? 'Signing out…' : 'Sign out of workspace'}
                 </button>
               </div>
             )}
           </div>
         </div>
       </div>
-
-      {/* Mobile: live status bar below navbar */}
-      <div className="sm:hidden flex items-center justify-center gap-2 px-4 py-1 bg-emerald-50 border-t border-emerald-200">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-        <span className="text-emerald-700 text-[10px] font-semibold tracking-widest uppercase">
-          Live Monitoring Active
-        </span>
+      <div className="flex items-center justify-between border-t border-border bg-surface-secondary/60 px-4 py-2 text-[10px] font-semibold uppercase tracking-widest text-text-muted md:hidden">
+        <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" /> Monitoring active</span>
+        <span>Internal B2B console</span>
       </div>
     </header>
   );

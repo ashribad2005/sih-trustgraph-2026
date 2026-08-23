@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { CaseDossier } from '../types/case';
 import { apiService } from '../services/api';
-import { X, ShieldAlert, CheckCircle2, AlertTriangle, Copy, Check, ExternalLink } from 'lucide-react';
+import { X, ShieldAlert, CheckCircle2, Copy, Check, ExternalLink, Database, Network } from 'lucide-react';
+import FraudGraphViewer from './graph/FraudGraphViewer';
 
 type VerificationResult = Awaited<ReturnType<typeof apiService.verifyAuditHash>>;
 
@@ -101,6 +102,13 @@ export const CaseDossierModal: React.FC<CaseDossierModalProps> = ({ open, onClos
             </div>
           </div>
 
+          <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs sm:grid-cols-4">
+            <div><span className="text-slate-500">Evidence version</span><p className="mt-1 font-mono text-slate-200">v{caseData.evidence_version ?? 2}</p></div>
+            <div><span className="text-slate-500">Anchor status</span><p className="mt-1 font-semibold text-indigo-300">{caseData.anchor_status ?? 'PENDING'}</p></div>
+            <div><span className="text-slate-500">Anchor attempts</span><p className="mt-1 font-mono text-slate-200">{caseData.anchor_attempts ?? 0}</p></div>
+            <div><span className="text-slate-500">Source dataset</span><p className="mt-1 flex items-center gap-1 truncate font-mono text-slate-200"><Database className="h-3 w-3 text-slate-500" />{transaction?.source_dataset ?? 'manual'}</p></div>
+          </div>
+
           {/* AI Forensic Summary */}
           {caseData.ai_summary && (
             <div className="bg-slate-950/60 border border-slate-800 p-4 rounded-xl">
@@ -124,6 +132,14 @@ export const CaseDossierModal: React.FC<CaseDossierModalProps> = ({ open, onClos
                 {(caseData.triggered_rules ?? []).map((rule) => <li key={rule}>{rule}</li>)}
                 {(caseData.ai_explanations ?? []).map((explanation, index) => <li key={`${explanation}-${index}`}>{explanation}</li>)}
               </ul>
+            </div>
+          )}
+
+          {/* Network evidence */}
+          {(caseData.graph_data?.nodes?.length ?? 0) > 0 && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400"><Network className="h-3.5 w-3.5 text-indigo-400" /> Connected-entity evidence</div>
+              <div className="h-[380px]"><FraudGraphViewer graphData={caseData.graph_data} /></div>
             </div>
           )}
 
@@ -155,7 +171,7 @@ export const CaseDossierModal: React.FC<CaseDossierModalProps> = ({ open, onClos
                 disabled={verifying}
                 className="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs rounded-lg transition-colors flex items-center gap-1.5 disabled:opacity-50"
               >
-                {verifying ? 'Verifying...' : 'Verify on Polygon'}
+                {verifying ? 'Verifying...' : caseData.anchor_status === 'MOCK_VERIFIED' ? 'Verify evidence' : 'Verify on chain'}
                 <ExternalLink className="w-3 h-3" />
               </button>
             </div>
